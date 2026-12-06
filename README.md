@@ -14,7 +14,7 @@ Tudo está em [`marca/aplicar.py`](marca/aplicar.py), aplicado sobre o código d
    Actions deste repositório, e não do código.
 3. **As opções fixas**: `approve-mode = click` (a conexão só entra com o Aceitar de quem está no computador) e o
    servidor acima, que a pessoa não troca nas Configurações.
-4. **O ícone**, desenhado por [`marca/icone.py`](marca/icone.py) (os arquivos em `marca/icones/`).
+4. **O ícone**, o mesmo do Meu Assistente (`marca/origem/`), nos tamanhos que o RustDesk usa, gerados por [`marca/icone.py`](marca/icone.py) (os arquivos em `marca/icones/`).
 
 Nada mais: o resto é o RustDesk oficial da tag indicada, compilado pela mesma receita que o projeto usa
 ([`compilar-windows.yml`](.github/workflows/compilar-windows.yml), tirado do `flutter-build.yml` do RustDesk).
