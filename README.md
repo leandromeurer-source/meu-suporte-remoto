@@ -1,0 +1,34 @@
+# Meu Suporte Remoto
+
+O programa de acesso remoto do TI do Grupo Leandro Meurer: o [RustDesk](https://github.com/rustdesk/rustdesk) com o
+nosso nome e ícone, já apontado para o servidor do TI do Grupo e aceitando a conexão **só pelo clique em Aceitar** de
+quem está no computador. Vai junto no instalador do Meu Suporte.
+
+## O que é mudado no RustDesk
+
+Tudo está em [`marca/aplicar.py`](marca/aplicar.py), aplicado sobre o código da versão oficial (a de
+[`marca/marca.json`](marca/marca.json)) na hora de compilar:
+
+1. **O nome** do programa e os dados do `.exe`. O aviso de copyright do RustDesk fica como está.
+2. **O servidor** de ID e de relay, a chave pública do servidor e o endereço da API. Vêm dos segredos do GitHub
+   Actions deste repositório, e não do código.
+3. **As opções fixas**: `approve-mode = click` (a conexão só entra com o Aceitar de quem está no computador) e o
+   servidor acima, que a pessoa não troca nas Configurações.
+4. **O ícone**, desenhado por [`marca/icone.py`](marca/icone.py) (os arquivos em `marca/icones/`).
+
+Nada mais: o resto é o RustDesk oficial da tag indicada, compilado pela mesma receita que o projeto usa
+([`compilar-windows.yml`](.github/workflows/compilar-windows.yml), tirado do `flutter-build.yml` do RustDesk).
+
+## Compilar
+
+Actions › **Compilar para Windows** › Run workflow. Em cerca de uma hora sai o artefato
+`meu-suporte-remoto-windows-x64` com o `.exe` e o SHA-256. Só Windows x64 por enquanto.
+
+Versão nova do RustDesk: mude `versao_rustdesk` em `marca/marca.json` e compile. Se o RustDesk mudou algum arquivo
+que a marca troca, o `aplicar.py` para com o erro dizendo qual, em vez de sair um programa pela metade.
+
+## Licença
+
+O RustDesk é software livre sob a [GNU AGPL 3.0](LICENSE), e este repositório também. Quem recebe o Meu Suporte
+Remoto tem direito ao código: é o do RustDesk na tag indicada mais as mudanças deste repositório. Partes da receita de
+compilação vêm do próprio RustDesk e do [rdgen](https://github.com/bryangerlach/rdgen) (GPL 3.0).
