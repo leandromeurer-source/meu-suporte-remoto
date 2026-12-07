@@ -1,7 +1,7 @@
 """
-Desenha o icone do Meu Suporte e do Meu Suporte Remoto (o fone de suporte, branco sobre o cobre do Meu Assistente) e
-gera todos os tamanhos que o RustDesk usa no Windows, em marca/icones/. Escolha do Leandro (06/12/2026): o fundo cobre
-separa o suporte do Meu Assistente, que e azul. Rodar de novo so quando o desenho mudar.
+Desenha o icone do Meu Suporte e do Meu Suporte Remoto (o robo com fone, no azul e cobre do Meu Assistente) e gera
+todos os tamanhos que o RustDesk usa no Windows, em marca/icones/. Escolha do Leandro (06/12/2026): o robo com fone
+separa o suporte do Meu Assistente (o balao com o cursor). Rodar de novo so quando o desenho mudar.
 
     python marca/icone.py
 """
@@ -12,8 +12,9 @@ import os
 
 from PIL import Image, ImageDraw
 
-COBRE = (217, 154, 94, 255)
+AZUL = (30, 82, 133, 255)
 BRANCO = (255, 255, 255, 255)
+COBRE = (217, 154, 94, 255)
 
 N = 1024
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -30,14 +31,22 @@ def desenhar(n=N):
     def q(*v):
         return [x * u for x in v]
 
-    d.rounded_rectangle([0, 0, g - 1, g - 1], radius=44 * u, fill=COBRE)
-    # o arco do fone e as duas conchas
-    d.arc(q(42, 30, 158, 146), start=180, end=360, fill=BRANCO, width=int(13 * u))
-    d.rounded_rectangle(q(34, 84, 66, 138), radius=12 * u, fill=BRANCO)
-    d.rounded_rectangle(q(134, 84, 166, 138), radius=12 * u, fill=BRANCO)
-    # o microfone ate a boca
-    d.line([(150 * u, 138 * u), (150 * u, 152 * u), (112 * u, 162 * u)], fill=BRANCO, width=int(8 * u), joint="curve")
-    d.ellipse(q(98, 153, 116, 171), fill=BRANCO)
+    d.rounded_rectangle([0, 0, g - 1, g - 1], radius=44 * u, fill=AZUL)
+    # a antena
+    d.line([(100 * u, 42 * u), (100 * u, 58 * u)], fill=BRANCO, width=int(6 * u))
+    d.ellipse(q(92, 30, 108, 46), fill=COBRE)
+    # a cabeca, o visor, os olhos e o sorriso
+    d.rounded_rectangle(q(50, 58, 150, 150), radius=24 * u, fill=BRANCO)
+    d.rounded_rectangle(q(62, 76, 138, 128), radius=16 * u, fill=AZUL)
+    d.ellipse(q(78, 90, 94, 106), fill=BRANCO)
+    d.ellipse(q(106, 90, 122, 106), fill=BRANCO)
+    d.arc(q(86, 98, 114, 120), start=20, end=160, fill=BRANCO, width=int(4 * u))
+    # o fone: o arco por cima da cabeca, as conchas e o microfone ate a boca
+    d.arc(q(36, 26, 164, 154), start=200, end=340, fill=COBRE, width=int(9 * u))
+    d.rounded_rectangle(q(30, 82, 54, 124), radius=9 * u, fill=COBRE)
+    d.rounded_rectangle(q(146, 82, 170, 124), radius=9 * u, fill=COBRE)
+    d.line([(158 * u, 124 * u), (158 * u, 140 * u), (124 * u, 150 * u)], fill=COBRE, width=int(6 * u), joint="curve")
+    d.ellipse(q(114, 143, 128, 157), fill=COBRE)
     return im.resize((n, n), Image.LANCZOS)
 
 
