@@ -24,6 +24,9 @@ Nada mais: o resto é o RustDesk oficial da tag indicada, compilado pela mesma r
 Actions › **Compilar para Windows** › Run workflow. Em cerca de uma hora sai o artefato
 `meu-suporte-remoto-windows-x64` com o `.exe` e o SHA-256. Só Windows x64 por enquanto.
 
+O programa pronto não fica aberto: o artefato vale só 1 dia e é apagado assim que o TI do Grupo o baixa e confere.
+Ele chega aos computadores dentro do instalador do Meu Suporte, só para quem tem o código de instalação.
+
 Versão nova do RustDesk: mude `versao_rustdesk` em `marca/marca.json` e compile. Se o RustDesk mudou algum arquivo
 que a marca troca, o `aplicar.py` para com o erro dizendo qual, em vez de sair um programa pela metade.
 

@@ -272,9 +272,12 @@ jobs:
           mv ./target/release/rustdesk-portable-packer.exe "./saida/${NOME}-${VERSAO}-x64.exe"
           cd saida && sha256sum *.exe | tee SHA256.txt
 
+      # o programa pronto leva o endereco e a chave do servidor: fica no Actions so 1 dia, e o script que monta o
+      # instalador do Meu Suporte (scripts/baixar-suporte-remoto.mjs) o apaga logo depois de baixar e conferir.
+      # Decisao do Leandro (06/12/2026): o programa so chega a quem tem o codigo de instalacao.
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: meu-suporte-remoto-windows-x64
-          retention-days: 7
+          retention-days: 1
           if-no-files-found: error
           path: ./saida
