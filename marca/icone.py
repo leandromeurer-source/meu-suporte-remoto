@@ -1,8 +1,7 @@
 """
-Gera os tamanhos do icone do Meu Suporte Remoto, em marca/icones/. O icone e o do Meu Assistente (decisao do Leandro,
-05/12/2026: o mesmo no Meu Suporte e no programa de acesso, sem desenho novo): marca/origem/meu-assistente-1024.png e
-meu-assistente-64.png sao copias de resources/build/icon.png e resources/icon.png do Meu Assistente (o de 64 tem o traco
-mais grosso, para os tamanhos pequenos). Rodar de novo so quando o icone do Meu Assistente mudar.
+Desenha o icone do Meu Suporte e do Meu Suporte Remoto (o fone de suporte, branco sobre o cobre do Meu Assistente) e
+gera todos os tamanhos que o RustDesk usa no Windows, em marca/icones/. Escolha do Leandro (06/12/2026): o fundo cobre
+separa o suporte do Meu Assistente, que e azul. Rodar de novo so quando o desenho mudar.
 
     python marca/icone.py
 """
@@ -11,25 +10,45 @@ import base64
 import io
 import os
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
+COBRE = (217, 154, 94, 255)
+BRANCO = (255, 255, 255, 255)
+
+N = 1024
 AQUI = os.path.dirname(os.path.abspath(__file__))
-ORIGEM = os.path.join(AQUI, "origem")
 SAIDA = os.path.join(AQUI, "icones")
+
+
+def desenhar(n=N):
+    s = 4  # desenha grande e reduz: borda lisa
+    g = n * s
+    im = Image.new("RGBA", (g, g), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    u = g / 200  # quadro de 200 x 200
+
+    def q(*v):
+        return [x * u for x in v]
+
+    d.rounded_rectangle([0, 0, g - 1, g - 1], radius=44 * u, fill=COBRE)
+    # o arco do fone e as duas conchas
+    d.arc(q(42, 30, 158, 146), start=180, end=360, fill=BRANCO, width=int(13 * u))
+    d.rounded_rectangle(q(34, 84, 66, 138), radius=12 * u, fill=BRANCO)
+    d.rounded_rectangle(q(134, 84, 166, 138), radius=12 * u, fill=BRANCO)
+    # o microfone ate a boca
+    d.line([(150 * u, 138 * u), (150 * u, 152 * u), (112 * u, 162 * u)], fill=BRANCO, width=int(8 * u), joint="curve")
+    d.ellipse(q(98, 153, 116, 171), fill=BRANCO)
+    return im.resize((n, n), Image.LANCZOS)
 
 
 def main():
     os.makedirs(SAIDA, exist_ok=True)
-    grande = Image.open(os.path.join(ORIGEM, "meu-assistente-1024.png")).convert("RGBA")
-    pequeno = Image.open(os.path.join(ORIGEM, "meu-assistente-64.png")).convert("RGBA")
-    assert grande.size == (1024, 1024) and pequeno.size == (64, 64)
+    grande = desenhar()
+    grande.save(os.path.join(SAIDA, "icon-1024.png"))
 
     def p(t):
-        # ate 64 px vem do desenho de traco grosso; acima, do grande
-        base = pequeno if t <= 64 else grande
-        return base if base.size == (t, t) else base.resize((t, t), Image.LANCZOS)
+        return grande.resize((t, t), Image.LANCZOS)
 
-    grande.save(os.path.join(SAIDA, "icon-1024.png"))
     p(256).save(os.path.join(SAIDA, "icon.png"))
     for t, nome in ((32, "32x32.png"), (64, "64x64.png"), (128, "128x128.png"), (256, "128x128@2x.png"), (48, "icon-48.png")):
         p(t).save(os.path.join(SAIDA, nome))
