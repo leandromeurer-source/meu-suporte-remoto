@@ -1,0 +1,74 @@
+# Padrao de seguranca dos projetos (ver SEGURANCA.md).
+# - Pull request: bloqueia segredo novo e falha de codigo NOVA (as antigas nao travam).
+# - Push na branch principal: Gitleaks acusa segredo novo; Semgrep so gera relatorio.
+# Um job so, desde 02/12/2026: o GitHub cobra cada job arredondado para o minuto de cima, e as varreduras em jobs
+# separados gastavam um terco dos 2.000 minutos do mes da conta. Um push novo no mesmo PR cancela a varredura anterior
+# (a nova varre o PR inteiro); na principal cada push tem a sua, porque varre so os commits dele.
+name: Seguranca
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seguranca-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  seguranca:
+    name: Segredos e codigo
+    # Roda no Ubuntu do PC da casa (linux-leandro), desde 03/12/2026. Para voltar ao GitHub: variável RUNNER_LINUX = "ubuntu-latest".
+    # tarefa curta: vai para o segundo executor do PC (linux-leve), para não esperar atrás dos testes pesados (22/12/2026)
+    runs-on: ${{ fromJSON(vars.RUNNER_LINUX || '["self-hosted", "linux-leve"]') }}
+    # espera da vez + varredura; sem isto, uma varredura travada seguraria os outros repositórios por até 6 horas
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Instalar Gitleaks
+        run: curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz gitleaks
+      - name: Segredos (Gitleaks)
+        env:
+          EVENTO: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          ANTES: ${{ github.event.before }}
+        run: |
+          if [ "$EVENTO" = "pull_request" ]; then
+            ./gitleaks git --redact -v --log-opts="$PR_BASE..$PR_HEAD"
+          elif [ "$EVENTO" = "push" ] && [ -n "$ANTES" ] && [ "$ANTES" != "0000000000000000000000000000000000000000" ]; then
+            ./gitleaks git --redact -v --log-opts="$ANTES..$GITHUB_SHA"
+          else
+            ./gitleaks git --redact -v
+          fi
+      # as varreduras seguintes rodam mesmo se o Gitleaks acusar: cada uma diz o seu
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        if: ${{ !cancelled() }}
+        with:
+          python-version: "3.12"
+      - name: Codigo (Semgrep)
+        if: ${{ !cancelled() }}
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          pip install semgrep==1.185.0
+          # uma varredura por vez neste PC (22/12/2026): os executores dos repositórios dividem o mesmo processador, e cinco
+          # Semgrep juntos levavam o que faz em 2 minutos a quase meia hora. A trava se solta sozinha se a varredura cair.
+          TRAVA=/tmp/semgrep-da-casa.lock
+          if [ -n "$PR_BASE" ]; then
+            flock "$TRAVA" semgrep scan --config p/default --metrics off --error \
+              --severity ERROR --severity WARNING --baseline-commit "$PR_BASE"
+          else
+            flock "$TRAVA" semgrep scan --config p/default --metrics off
+          fi
+      - name: Python (Bandit)
+        if: ${{ !cancelled() }}
+        run: |
+          pip install bandit==1.9.4
+          bandit -r . -x ./node_modules,./.venv,./venv --severity-level high --confidence-level high
