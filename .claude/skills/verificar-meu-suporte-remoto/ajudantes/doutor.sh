@@ -14,7 +14,7 @@ git fetch -q origin || ruim "git fetch falhou"
 main=$(git rev-parse origin/main)
 diga "origin/main: $main ($(git log -1 --format=%cs origin/main))"
 # o commit que importa para o programa pronto: o ultimo que tocou a marca ou a receita
-marca=$(git log -1 --format=%H origin/main -- marca .github/workflows/compilar-windows.yml)
+marca=$(git log -1 --format=%H origin/main -- marca entrega .github/workflows/compilar-windows.yml)
 diga "ultimo commit da marca/receita: $marca"
 versao=$(git show origin/main:marca/marca.json | python3 -c 'import json,sys;print(json.load(sys.stdin)["versao_rustdesk"])')
 diga "versao_rustdesk (marca.json): $versao"

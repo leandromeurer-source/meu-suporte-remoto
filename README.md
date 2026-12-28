@@ -22,9 +22,18 @@ Nada mais: o resto é o RustDesk oficial da tag indicada, compilado pela mesma r
 ## Compilar
 
 Actions › **Compilar para Windows** › Run workflow. Em cerca de uma hora sai o artefato
-`meu-suporte-remoto-windows-x64` com o `.exe` e o SHA-256. Só Windows x64 por enquanto.
+`meu-suporte-remoto-windows-x64` com o `.exe` cifrado e o SHA-256. Só Windows x64 por enquanto.
 
-O programa pronto não fica aberto: o artefato vale só 1 dia e é apagado assim que o TI do Grupo o baixa e confere.
+O programa pronto não fica aberto: como o repositório é público, ele sobe **cifrado** ([`entrega/cifrar.mjs`](entrega/cifrar.mjs),
+com a chave pública de `entrega/`), o artefato vale só 1 dia e é apagado assim que o TI do Grupo o baixa e confere.
+A chave privada fica só no computador do TI, em `~/.config/meu-suporte-remoto/chave-privada.pem`, fora do git. Perdeu a
+chave ou vai baixar de outro computador: copie o arquivo por um meio seguro, ou gere um par novo (na pasta deste
+repositório), suba a `entrega/chave-publica.pem` trocada e compile de novo:
+
+```bash
+(umask 077; mkdir -p ~/.config/meu-suporte-remoto && openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out ~/.config/meu-suporte-remoto/chave-privada.pem)
+openssl pkey -in ~/.config/meu-suporte-remoto/chave-privada.pem -pubout -out entrega/chave-publica.pem
+```
 Ele chega aos computadores dentro do instalador do Meu Suporte, só para quem tem o código de instalação.
 
 Versão nova do RustDesk: mude `versao_rustdesk` em `marca/marca.json` e compile. Se o RustDesk mudou algum arquivo

@@ -7,7 +7,7 @@
 #   MSR_CHAVE     a chave publica do servidor
 #   MSR_TRILHA    o endereco https da API
 #
-# Saida: o artefato "meu-suporte-remoto-windows-x64" (o .exe autoextraivel e o SHA-256), guardado por 7 dias.
+# Saida: o artefato "meu-suporte-remoto-windows-x64" (o .exe autoextraivel CIFRADO e o SHA-256 dele aberto), por 1 dia.
 
 name: Compilar para Windows
 
@@ -187,9 +187,8 @@ jobs:
           targets: x86_64-pc-windows-msvc
           components: "rustfmt"
 
-      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
-        with:
-          prefix-key: windows-2022
+      # sem cache do Rust aqui: o que se compila neste job leva o endereco e a chave do servidor, e o cache de um
+      # repositorio publico pode ser lido por outras rodadas
 
       - uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
         with:
@@ -270,9 +269,12 @@ jobs:
           popd
           mkdir -p ./saida
           mv ./target/release/rustdesk-portable-packer.exe "./saida/${NOME}-${VERSAO}-x64.exe"
-          cd saida && sha256sum *.exe | tee SHA256.txt
+          (cd saida && sha256sum *.exe | tee SHA256.txt)
+          node _marca/entrega/cifrar.mjs _marca/entrega/chave-publica.pem "saida/${NOME}-${VERSAO}-x64.exe"
+          # nada aberto pode ir para o artefato
+          if ls saida/*.exe >/dev/null 2>&1; then echo "sobrou .exe aberto em saida/"; exit 1; fi
 
-      # o programa pronto leva o endereco e a chave do servidor: fica no Actions so 1 dia, e o script que monta o
+      # o programa pronto leva o endereco e a chave do servidor: sobe cifrado, fica no Actions so 1 dia, e o script que monta o
       # instalador do Meu Suporte (scripts/baixar-suporte-remoto.mjs) o apaga logo depois de baixar e conferir.
       # Decisao do Leandro (06/12/2026): o programa so chega a quem tem o codigo de instalacao.
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
