@@ -22,9 +22,9 @@ concurrency:
 jobs:
   seguranca:
     name: Segredos e codigo
-    # Roda no Ubuntu do PC da casa (linux-leandro), desde 03/12/2026. Para voltar ao GitHub: variável RUNNER_LINUX = "ubuntu-latest".
-    # tarefa curta: vai para o segundo executor do PC (linux-leve), para não esperar atrás dos testes pesados (22/12/2026)
-    runs-on: ${{ fromJSON(vars.RUNNER_LINUX || '["self-hosted", "linux-leve"]') }}
+    # Sempre em maquina do GitHub: o repositorio e publico, e num PR de fork vale o workflow do proprio PR, que rodaria
+    # o que quisesse num executor da casa (28/12/2026). Nao registrar executor proprio neste repositorio.
+    runs-on: ubuntu-latest
     # espera da vez + varredura; sem isto, uma varredura travada seguraria os outros repositórios por até 6 horas
     timeout-minutes: 60
     steps:

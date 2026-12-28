@@ -1,7 +1,7 @@
 # Compilação
 
 O TI do Grupo roda Actions › "Compilar para Windows" › Run workflow e, em cerca de meia hora, sai o artefato
-`meu-suporte-remoto-windows-x64` com `Meu-Suporte-Remoto-<versão>-x64.exe` e o `SHA256.txt`. O artefato vale 1 dia e é
+`meu-suporte-remoto-windows-x64` com `Meu-Suporte-Remoto-<versão>-x64.exe.cifrado` e o `SHA256.txt` (do `.exe` aberto). O artefato vale 1 dia e é
 apagado pelo script que monta o instalador do Meu Suporte; o SHA-256 da rodada que o TI entrega fica anotado no Meu
 Legado (`scripts/servidor-ti/suporte/LEIA-ME.md`).
 
