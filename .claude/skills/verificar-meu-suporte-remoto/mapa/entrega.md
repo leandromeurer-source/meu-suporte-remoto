@@ -15,7 +15,8 @@ código; o formulário manda o código ao Legado, que devolve um link curto. A p
 ## Como chegar (quem usa)
 
 - O endereço `https://ti.meulegado.farm/suporte/`, que o TI passa à pessoa por telefone ou mensagem.
-- O código de instalação (24 horas) ou o da Ajuda rápida (30 minutos), gerado pelo TI no Meu Legado.
+- O código de 10 letras, gerado pelo TI no Meu Legado: o de instalação (24 horas), o da Ajuda rápida (30 minutos) ou o
+  dos Arquivos do TI (24 horas), que abre uma lista de arquivos em vez de baixar o programa.
 
 ## Acionando com curl
 
@@ -30,5 +31,7 @@ Antes: rede. Nenhuma sessão é preciso.
 
 ## Pegadinhas
 
-- O `/entrega/*` responde 404 (e não 401) sem link: é o Caddy da VPS escondendo a pasta, e é o esperado.
+- O `/entrega/*` responde 404 (e não 401) sem link válido, com "Link inválido": o Caddy da VPS
+  (`scripts/servidor-ti/instalar-vps.sh` do Legado) pergunta ao Legado (`src/api/ti-entrega.ts`) antes de cada arquivo.
+  É o esperado. Link bem formado, mas vencido ou já gasto, dá 403 "Link vencido".
 - O texto da página é do Legado: mudança nele não é defeito deste repositório; relate no Legado.

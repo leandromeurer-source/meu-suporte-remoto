@@ -29,8 +29,9 @@ Antes: rede para o GitHub (baixa o RustDesk da tag com o submódulo `hbb_common`
   `/tmp/msr-rustdesk.*`, roda o `aplicar.py` com `servidor-de-teste.invalid`, a chave `AAAA…=` e
   `https://api-de-teste.invalid`, e escreve `conferencias.txt` com um "ok" por parte. Deu certo quando termina com
   "MARCA: ok"; a `saida-aplicar.txt` termina com "marca aplicada: Meu-Suporte-Remoto".
-- **Ver o que mudou.** `diff-marca.txt` na pasta da prova: 15 arquivos no RustDesk e o `src/config.rs` do
-  `hbb_common`, com o bloco "// Meu Suporte Remoto: as opcoes fixas do Grupo" em `src/common.rs`.
+- **Ver o que mudou.** `diff-marca.txt` na pasta da prova: 14 arquivos no RustDesk (5 de texto e 9 ícones) e o
+  `src/config.rs` do `hbb_common`, com o bloco "// Meu Suporte Remoto: as opcoes fixas do Grupo" em `src/common.rs`.
+  A linha `diff --git a/libs/hbb_common` é só o apontador do submódulo, não é um arquivo a mais.
 - **As guardas.** O mesmo ajudante roda de novo sobre o código marcado e sem os segredos; cada uma tem de dar "ERRO:"
   (`guarda-segunda-vez.txt`, `guarda-sem-servidor.txt`, `guarda-trilha-http.txt`).
 

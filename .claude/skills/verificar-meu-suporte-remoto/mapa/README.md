@@ -40,4 +40,4 @@ arquivo da funcionalidade.
 
 ## Conferido em
 
-24/12/2026, commit ec57b2e do meu-suporte-remoto, por criar-verificacao.
+28/12/2026, commit 1336914 do meu-suporte-remoto, por manter-verificacao.
