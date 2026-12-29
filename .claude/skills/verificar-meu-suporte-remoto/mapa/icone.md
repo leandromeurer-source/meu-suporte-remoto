@@ -7,7 +7,7 @@ Windows; os arquivos ficam no git e a compilação os copia.
 ## Partes
 
 - `icone-reproduz`: rodar o `icone.py` gera, byte a byte, os 10 arquivos de `marca/icones/`.
-- `icone-no-programa`: a compilação copia o `icon-48.png` e o `icon.ico` para `data/flutter_assets/assets/` (barra de título, janela do aceite e bandeja).
+- `icone-no-programa`: a compilação copia o `icon-48.png` (com o nome `icon.png`) e o `icon.ico` para `data/flutter_assets/assets/` (barra de título, janela do aceite e bandeja).
 
 ## Como chegar (quem usa)
 
