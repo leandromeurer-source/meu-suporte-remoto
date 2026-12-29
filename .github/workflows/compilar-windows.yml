@@ -159,6 +159,18 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      # a imagem windows-2022 deixou de trazer o unzip (dez/2026) e o instalador do Flutter abaixo depende dele:
+      # quando faltar, um atalho para o 7-Zip da propria imagem, sem baixar nada
+      - name: unzip para o instalador do Flutter
+        shell: bash
+        run: |
+          command -v unzip && exit 0
+          mkdir -p "$RUNNER_TEMP/bin"
+          # o instalador chama: unzip -q -o <arquivo.zip> -d <pasta>
+          printf '#!/bin/sh\nexec 7z x -y -bso0 -bsp0 "$3" "-o$5"\n' > "$RUNNER_TEMP/bin/unzip"
+          chmod +x "$RUNNER_TEMP/bin/unzip"
+          cygpath -w "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
       - uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225 # v2.12.0
         with:
           channel: "stable"
